@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modern Furniture Pro</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{background:#f5f5f5;}
+
+/* HEADER */
+header{
+  background:#222;color:#fff;
+  padding:15px 40px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.cart-icon{cursor:pointer;position:relative;}
+.cart-count{
+  position:absolute;top:-8px;right:-10px;
+  background:red;color:#fff;font-size:12px;
+  padding:3px 6px;border-radius:50%;
+}
+
+/* HERO */
+.hero{
+  height:300px;
+  background:url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7') center/cover;
+  display:flex;align-items:center;justify-content:center;
+  color:white;
+}
+
+/* PRODUCTS */
+.products{
+  padding:40px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+.card{
+  background:white;border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+.card img{width:100%;height:200px;object-fit:cover;}
+.card-content{padding:15px;}
+
+/* BUTTONS (GLOW EFFECT) */
+button{
+  margin-top:8px;
+  padding:10px;
+  border:none;
+  background:#e67e22;
+  color:white;
+  cursor:pointer;
+  width:100%;
+  border-radius:6px;
+  transition:0.3s ease;
+  font-weight:bold;
+}
+
+button:hover{
+  background:#ff8c42;
+  box-shadow:0 0 10px #ff8c42,
+             0 0 20px #ff8c42,
+             0 0 30px #ff8c42;
+  transform:translateY(-2px);
+}
+
+button.buy{
+  background:#27ae60;
+}
+
+button.buy:hover{
+  background:#2ecc71;
+  box-shadow:0 0 10px #2ecc71,
+             0 0 20px #2ecc71,
+             0 0 30px #2ecc71;
+  transform:translateY(-2px);
+}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.5);
+  opacity:0;pointer-events:none;
+  transition:0.3s;
+}
+.overlay.active{opacity:1;pointer-events:all;}
+
+/* CART */
+.cart{
+  position:fixed;right:-320px;top:0;
+  width:300px;height:100%;
+  background:white;padding:20px;
+  transition:0.3s;overflow-y:auto;
+}
+.cart.active{right:0;}
+
+.cart-item{
+  display:flex;justify-content:space-between;
+  margin-bottom:10px;
+}
+.remove{color:red;cursor:pointer;}
+
+/* CONTACT */
+.contact{
+  padding:50px;
+  background:#fff;
+}
+.contact-container{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
+}
+.contact input,.contact textarea{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border:1px solid #ccc;
+}
+
+/* FOOTER */
+footer{
+  background:#222;color:white;
+  text-align:center;padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Modern Furniture</h1>
+  <div class="cart-icon" onclick="openCart()">
+    🛒 <span class="cart-count" id="count">0</span>
+  </div>
+</header>
+
+<div class="overlay" onclick="closeCart()"></div>
+
+<section class="hero">
+  <h2>Upgrade Your Living Space</h2>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products">
+
+  <div class="card">
+    <img src="https://images.unsplash.com/photo-1616628182504-3c9c52f4a151">
+    <div class="card-content">
+      <h3>Wooden Chair</h3>
+      <p>$120</p>
+      <button onclick="addToCart('Wooden Chair',120)">Add to Cart</button>
+      <button class="buy" onclick="buyNow('Wooden Chair',120)">Buy Now</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="https://images.unsplash.com/photo-1598300053653-0c4c9b72df86">
+    <div class="card-content">
+      <h3>Luxury Sofa</h3>
+      <p>$450</p>
+      <button onclick="addToCart('Luxury Sofa',450)">Add to Cart</button>
+      <button class="buy" onclick="buyNow('Luxury Sofa',450)">Buy Now</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- CONTACT -->
+<section class="contact">
+  <h2>Contact Us</h2>
+
+  <div class="contact-container">
+
+    <div>
+      <p>📍 Tbilisi, Georgia</p>
+      <p>📞 +995 555 123 456</p>
+      <p>📧 support@furniture.com</p>
+    </div>
+
+    <div>
+      <input type="text" placeholder="Your Name">
+      <input type="email" placeholder="Your Email">
+      <textarea rows="5" placeholder="Message"></textarea>
+      <button>Send Message</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- CART -->
+<div class="cart">
+  <h2>🛒 Cart</h2>
+  <div id="cart-items"></div>
+  <h3 id="total">Total: $0</h3>
+  <button onclick="checkout()">Checkout</button>
+</div>
+
+<footer>
+  <p>© 2026 Furniture Store</p>
+</footer>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let timer;
+
+/* SAVE */
+function saveCart(){
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+/* ADD */
+function addToCart(name,price){
+  cart.push({name,price});
+  updateCart();
+  openCart();
+
+  clearTimeout(timer);
+  timer = setTimeout(closeCart, 5000);
+}
+
+/* UPDATE */
+function updateCart(){
+  let box=document.getElementById("cart-items");
+  let total=0;
+  box.innerHTML="";
+
+  cart.forEach((item,i)=>{
+    let div=document.createElement("div");
+    div.className="cart-item";
+    div.innerHTML=`
+      ${item.name} - $${item.price}
+      <span class="remove" onclick="removeItem(${i})">❌</span>
+    `;
+    box.appendChild(div);
+    total += item.price;
+  });
+
+  document.getElementById("total").innerText="Total: $"+total;
+  document.getElementById("count").innerText=cart.length;
+
+  saveCart();
+}
+
+/* REMOVE */
+function removeItem(i){
+  cart.splice(i,1);
+  updateCart();
+}
+
+/* CART */
+function openCart(){
+  document.querySelector(".cart").classList.add("active");
+  document.querySelector(".overlay").classList.add("active");
+}
+
+function closeCart(){
+  document.querySelector(".cart").classList.remove("active");
+  document.querySelector(".overlay").classList.remove("active");
+}
+
+/* BUY */
+function buyNow(name,price){
+  alert("Buying "+name+" for $"+price);
+}
+
+/* CHECKOUT */
+function checkout(){
+  if(cart.length===0){
+    alert("Cart empty!");
+    return;
+  }
+  alert("Total: $"+cart.reduce((t,i)=>t+i.price,0));
+}
+
+/* INIT */
+updateCart();
+</script>
+
+</body>
+</html>
